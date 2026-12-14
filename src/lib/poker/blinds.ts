@@ -65,7 +65,7 @@ export interface BuildLevelsInput {
  * Monta a estrutura de blinds da etapa:
  * - começa no big blind mais próximo de `stack / 100` e sobe pela escada;
  * - se a escada acabar, repete o último nível;
- * - intervalo logo após o último nível de rebuy;
+ * - intervalo logo após o último nível de rebuy (o rebuy continua valendo no intervalo);
  * - aviso de color up no primeiro nível (a partir do 2º) que atinge cada limite.
  */
 export function buildLevels({
@@ -117,7 +117,7 @@ export function buildLevels({
         bigBlind,
         minutes: breakMinutes,
         isBreak: true,
-        rebuyOpen: false,
+        rebuyOpen: true,
         colorUpLabel: null,
       });
     }
@@ -126,9 +126,12 @@ export function buildLevels({
   return levels;
 }
 
-/** Último nível de jogo que ainda aceita rebuy (para o banner "ÚLTIMO NÍVEL DE REBUY"). */
+/**
+ * Último nível **de jogo** que ainda aceita rebuy (para o banner "ÚLTIMO NÍVEL DE REBUY").
+ * O intervalo seguinte também aceita rebuy, mas não conta como nível.
+ */
 export function isLastRebuyLevel(levels: readonly BlindLevel[], idx: number): boolean {
   const level = levels[idx];
   if (!level || level.isBreak || !level.rebuyOpen) return false;
-  return !levels.slice(idx + 1).some((l) => l.rebuyOpen);
+  return !levels.slice(idx + 1).some((l) => l.rebuyOpen && !l.isBreak);
 }

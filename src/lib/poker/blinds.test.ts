@@ -48,18 +48,20 @@ describe("buildLevels", () => {
   it("níveis de 20 min e intervalo de 10 min por padrão", () => {
     const levels = buildLevels({ stack: 455 });
     expect(levels.filter((l) => !l.isBreak).every((l) => l.minutes === 20)).toBe(true);
-    expect(levels[4]).toMatchObject({ isBreak: true, minutes: 10, number: null, rebuyOpen: false });
+    expect(levels[4]).toMatchObject({ isBreak: true, minutes: 10, number: null });
   });
 
   it("duração dos níveis configurável", () => {
     expect(buildLevels({ stack: 455, levelMinutes: 15 })[0]!.minutes).toBe(15);
   });
 
-  it("rebuy aberto até o fim do nível 4", () => {
+  it("rebuy aberto até o fim do nível 4 e no intervalo seguinte", () => {
     const levels = buildLevels({ stack: 455 });
     expect(levels.map((l) => l.rebuyOpen)).toEqual([
-      true, true, true, true, false, false, false, false, false, false, false,
+      true, true, true, true, true, false, false, false, false, false, false,
     ]);
+    expect(levels[4]).toMatchObject({ isBreak: true, rebuyOpen: true });
+    expect(levels[5]).toMatchObject({ number: 5, rebuyOpen: false });
     expect(isLastRebuyLevel(levels, 3)).toBe(true);
     expect(isLastRebuyLevel(levels, 2)).toBe(false);
     expect(isLastRebuyLevel(levels, 4)).toBe(false);
@@ -67,8 +69,9 @@ describe("buildLevels", () => {
 
   it("rebuyUntilLevel configurável move o intervalo", () => {
     const levels = buildLevels({ stack: 455, rebuyUntilLevel: 2 });
-    expect(levels[2]!.isBreak).toBe(true);
-    expect(levels.filter((l) => l.rebuyOpen)).toHaveLength(2);
+    expect(levels[2]).toMatchObject({ isBreak: true, rebuyOpen: true });
+    expect(levels.filter((l) => l.rebuyOpen && !l.isBreak)).toHaveLength(2);
+    expect(isLastRebuyLevel(levels, 1)).toBe(true);
   });
 
   it("sem rebuy: sem intervalo", () => {

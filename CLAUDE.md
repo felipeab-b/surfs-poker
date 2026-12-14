@@ -147,7 +147,8 @@ Cada etapa escolhe um **modo de encerramento** (`endMode`) na criação:
 | **Fim mútuo** | `agreement` | Também pode terminar antes, se **todos os jogadores ainda na mesa** concordarem. |
 
 - **Buy-in:** R$ 20. **Rebuy:** R$ 20, dá um stack **igual ao inicial**.
-- Rebuy permitido **até o fim do nível 4** (configurável por etapa: `rebuyUntilLevel`).
+- Rebuy permitido **até o fim do nível 4** (configurável por etapa: `rebuyUntilLevel`)
+  **e durante o intervalo** que vem logo depois. Fecha quando começa o nível seguinte.
 - Sem add-on por enquanto (deixar o modelo preparado para adicionar depois).
 
 ### Fichas (`lib/poker/chips.ts`)
