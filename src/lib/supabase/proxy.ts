@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+import type { Database } from "./database.types";
 import { getSupabaseEnv } from "./env";
 
 /** Renova a sessão do admin (magic link) a cada request, mantendo os cookies em dia. */
@@ -8,7 +9,7 @@ export async function updateSession(request: NextRequest) {
   const { url, anonKey } = getSupabaseEnv();
   let response = NextResponse.next({ request });
 
-  const supabase = createServerClient(url, anonKey, {
+  const supabase = createServerClient<Database>(url, anonKey, {
     cookies: {
       getAll() {
         return request.cookies.getAll();
