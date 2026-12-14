@@ -1,0 +1,106 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+ * Paleta "Surfs Poker" (ver CLAUDE.md → Identidade visual).
+ * Os tokens da marca ficam com os nomes do CLAUDE.md; os tokens semânticos do shadcn/ui
+ * (--background, --primary, …) apontam para eles. Tema único escuro.
+ */
+:root {
+  /* Marca */
+  --night: #070b14;
+  --surface: #0e1626;
+  --surface-2: #15203a;
+  --border: #22304d;
+  --felt: #0b5d4b;
+  --sea: #1fb5a8;
+  --gold: #e8b84a;
+  --gold-deep: #c8922e;
+  --foam: #f2eee3;
+  --muted: #8a93a6; /* texto secundário */
+  --red: #e0463c;
+  --silver: #c9d1dc;
+  --bronze: #c47a45;
+
+  /* Semânticos (shadcn/ui) */
+  --radius: 1rem;
+  --background: var(--night);
+  --foreground: var(--foam);
+  --card: var(--surface);
+  --card-foreground: var(--foam);
+  --popover: var(--surface-2);
+  --popover-foreground: var(--foam);
+  --primary: var(--gold);
+  --primary-foreground: var(--night);
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--foam);
+  --muted-background: var(--surface-2);
+  --muted-foreground: var(--muted);
+  --accent: var(--surface-2);
+  --accent-foreground: var(--foam);
+  --destructive: var(--red);
+  --input: var(--border);
+  --ring: var(--sea);
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  /* Marca: bg-night, text-gold, border-border, from-gold to-gold-deep… */
+  --color-night: var(--night);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-felt: var(--felt);
+  --color-sea: var(--sea);
+  --color-gold: var(--gold);
+  --color-gold-deep: var(--gold-deep);
+  --color-foam: var(--foam);
+  --color-red: var(--red);
+  --color-silver: var(--silver);
+  --color-bronze: var(--bronze);
+
+  /* shadcn/ui. Obs.: `bg-muted` = superfície; `text-muted-foreground` = --muted. */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted-background);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) - 8px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* Tipografia: Inter (UI), Bebas Neue (títulos), Oswald (números) */
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-bebas-neue);
+  --font-numeric: var(--font-oswald);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}
+
+/* Todos os números (timer, blinds, fichas, pontos, R$): dígitos não "pulam". */
+@utility font-numeric {
+  font-family: var(--font-oswald);
+  font-variant-numeric: tabular-nums;
+}
