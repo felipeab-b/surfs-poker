@@ -34,7 +34,9 @@ timer de blinds, cálculo de fichas, premiação e estatísticas.
 ```
 src/
   app/
+    (site)/                   # grupo com header (layout.tsx); o timer da TV fica fora, sem header
     page.tsx                  # ranking da temporada atual
+    dev/design/page.tsx       # vitrine do design system (noindex)
     ranking/geral/page.tsx    # ranking all-time
     etapas/page.tsx           # histórico de etapas
     etapas/nova/page.tsx      # criar etapa (admin)
@@ -68,6 +70,8 @@ espuma. Deve passar sensação de premium e competição, nunca de site genéric
 ### Logo
 - `public/brand/logo.svg`: espada (♠) com uma onda dentro, contorno dourado + wordmark "SURFS / POKER".
 - `public/brand/icon.svg`: só a espada-onda. Usar como favicon, ícone de PWA e avatar padrão.
+- Na UI, usar `<Logo />` (`components/brand/Logo.tsx`): `icon.svg` + wordmark em HTML com Bebas Neue.
+  O `logo.svg` usa `<text>`, e SVG em `<img>` não carrega as fontes da página (o texto sai cortado).
 
 ### Paleta (CSS variables em `globals.css`, mapeadas no Tailwind)
 | token | hex | uso |
