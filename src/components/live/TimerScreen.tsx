@@ -1,7 +1,8 @@
 "use client";
 
-import { Maximize, Minimize, Volume2, VolumeX } from "lucide-react";
+import { CircleHelp, Maximize, Minimize, Volume2, VolumeX } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { Logo } from "@/components/brand/Logo";
@@ -127,6 +128,14 @@ export function TimerScreen({ initial }: { initial: LiveEventData }) {
       <footer className="relative z-10 flex items-end justify-between gap-4 px-[3vw] pb-[2vh]">
         <PotCard payouts={live.payouts} totalRebuys={live.totalRebuys} size="tv" className="px-[2vw] py-[1.5vh]" />
         <div className="flex gap-2 opacity-60 hover:opacity-100">
+          <Link
+            href="/regras"
+            target="_blank"
+            aria-label="Regras (abre em outra aba)"
+            className="grid size-11 place-items-center rounded-xl bg-night/40"
+          >
+            <CircleHelp />
+          </Link>
           <button
             type="button"
             onClick={() => (soundOn ? setSoundOn(false) : setSoundOn(unlockAudio()))}

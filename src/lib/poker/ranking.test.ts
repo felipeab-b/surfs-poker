@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   computeRanking,
   computeRankingWithChange,
+  DEFAULT_REBUY_PENALTY,
   eventPoints,
   nextEliminationPosition,
   tiedEventPoints,
@@ -32,6 +33,47 @@ describe("eventPoints: 10 × √players / √position + 1", () => {
     expect(() => eventPoints(4, 0)).toThrow(RangeError);
     expect(() => eventPoints(4, 5)).toThrow(RangeError);
     expect(() => eventPoints(1, 1)).toThrow(RangeError);
+  });
+});
+
+describe("penalidade de rebuy", () => {
+  it("exemplos do CLAUDE.md (4 jogadores)", () => {
+    expect(eventPoints(4, 1, 0)).toBe(21);
+    expect(eventPoints(4, 1, 2)).toBe(15);
+    expect(eventPoints(4, 4, 4)).toBe(1); // 11 − 12 → piso
+  });
+
+  it("ganhar com 2 rebuys vale menos que ficar em 2º sem rebuy", () => {
+    expect(eventPoints(4, 1, 2)).toBeLessThan(eventPoints(4, 2, 0));
+  });
+
+  it("padrão é 3 pontos por rebuy", () => {
+    expect(DEFAULT_REBUY_PENALTY).toBe(3);
+    expect(eventPoints(4, 2, 1)).toBe(12.14);
+  });
+
+  it("penalidade configurável (0 desliga; fracionária arredonda em 2 casas)", () => {
+    expect(eventPoints(4, 1, 3, 0)).toBe(21);
+    expect(eventPoints(4, 2, 1, 1.5)).toBe(13.64);
+  });
+
+  it("nunca abaixo de 1 ponto", () => {
+    for (let rebuys = 0; rebuys <= 10; rebuys++) {
+      for (let position = 1; position <= 8; position++) {
+        expect(eventPoints(8, position, rebuys)).toBeGreaterThanOrEqual(1);
+      }
+    }
+  });
+
+  it("rebuys ou penalidade inválidos", () => {
+    expect(() => eventPoints(4, 1, -1)).toThrow(RangeError);
+    expect(() => eventPoints(4, 1, 1.5)).toThrow(RangeError);
+    expect(() => eventPoints(4, 1, 1, -3)).toThrow(RangeError);
+  });
+
+  it("empate: média das posições menos a própria penalidade, com piso", () => {
+    expect(tiedEventPoints(4, [1, 2], 1)).toBe(15.07);
+    expect(tiedEventPoints(4, [3, 4], 5)).toBe(1);
   });
 });
 

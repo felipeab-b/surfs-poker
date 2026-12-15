@@ -1,4 +1,8 @@
 export const DEFAULT_FUND_PCT = 10;
+/** Buy-in padrão: R$ 20,00. */
+export const DEFAULT_BUY_IN_CENTS = 2000;
+/** Rebuy padrão: R$ 20,00 (dá um stack igual ao inicial). */
+export const DEFAULT_REBUY_PRICE_CENTS = 2000;
 export const SEASON_FUND_SPLIT = [50, 30, 20] as const;
 
 /** Prêmios são arredondados para baixo em múltiplos de R$ 1,00 (100 centavos). */

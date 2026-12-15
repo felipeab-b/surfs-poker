@@ -11,10 +11,10 @@ import { PlayerAvatar } from "@/components/players/PlayerAvatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatCents, parseBRLToCents } from "@/lib/format";
+import { centsToInput, formatCents, parseBRLToCents } from "@/lib/format";
 import { DEFAULT_LEVEL_MINUTES, DEFAULT_REBUY_UNTIL_LEVEL, buildLevels } from "@/lib/poker/blinds";
 import { DEFAULT_RESERVED_REBUYS, computeChipSetup } from "@/lib/poker/chips";
-import { computeEventPayouts } from "@/lib/poker/payouts";
+import { computeEventPayouts, DEFAULT_BUY_IN_CENTS, DEFAULT_REBUY_PRICE_CENTS } from "@/lib/poker/payouts";
 import { cn } from "@/lib/utils";
 import { INITIAL_ACTION_STATE } from "@/lib/validation/form";
 
@@ -43,8 +43,8 @@ export function NewEventForm({ season, players, today }: Props) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [kits, setKits] = useState(1);
   const [reserved, setReserved] = useState(DEFAULT_RESERVED_REBUYS);
-  const [buyIn, setBuyIn] = useState("20,00");
-  const [rebuyPrice, setRebuyPrice] = useState("20,00");
+  const [buyIn, setBuyIn] = useState(centsToInput(DEFAULT_BUY_IN_CENTS));
+  const [rebuyPrice, setRebuyPrice] = useState(centsToInput(DEFAULT_REBUY_PRICE_CENTS));
   const [rebuyUntil, setRebuyUntil] = useState(String(DEFAULT_REBUY_UNTIL_LEVEL));
   const [levelMinutes, setLevelMinutes] = useState(String(DEFAULT_LEVEL_MINUTES));
   const errors = state.fieldErrors ?? {};

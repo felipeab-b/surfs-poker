@@ -10,7 +10,7 @@ import { INITIAL_ACTION_STATE, type ActionState } from "@/lib/validation/form";
 
 type Props = {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
-  defaults: { name: string; startsOn: string; endsOn: string | null; fundPct: number };
+  defaults: { name: string; startsOn: string; endsOn: string | null; fundPct: number; rebuyPenalty: number };
   submitLabel: string;
 };
 
@@ -23,6 +23,7 @@ export function SeasonForm({ action, defaults, submitLabel }: Props) {
     startsOn: defaults.startsOn,
     endsOn: defaults.endsOn ?? "",
     fundPct: String(defaults.fundPct).replace(".", ","),
+    rebuyPenalty: String(defaults.rebuyPenalty).replace(".", ","),
   });
   const bind = (name: keyof typeof values) => ({
     value: values[name],
@@ -68,6 +69,19 @@ export function SeasonForm({ action, defaults, submitLabel }: Props) {
           {...bind("fundPct")}
           className="font-numeric sm:w-32"
           {...aria("fundPct")}
+        />,
+      )}
+      {field(
+        "rebuyPenalty",
+        "Penalidade de rebuy (pontos descontados por rebuy na etapa)",
+        <Input
+          id="rebuyPenalty"
+          name="rebuyPenalty"
+          inputMode="decimal"
+          required
+          {...bind("rebuyPenalty")}
+          className="font-numeric sm:w-32"
+          {...aria("rebuyPenalty")}
         />,
       )}
       <FormMessage ok={state.ok} message={state.message} />

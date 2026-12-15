@@ -5,10 +5,28 @@ import { computeEventPayouts } from "./payouts";
 
 // 4 jogadores, 0 rebuys → R$ 51 / R$ 21
 const PRIZES = computeEventPayouts({ buyInCents: 2000, rebuyPriceCents: 2000, players: 4, totalRebuys: 0 }).prizesCents;
-const e = (id: string, position: number | null = null) => ({ id, position });
+const e = (id: string, position: number | null = null, rebuys = 0) => ({ id, position, rebuys });
 const byId = (results: { entryId: string }[]) => Object.fromEntries(results.map((r) => [r.entryId, r]));
 
 describe("finalizeKnockout", () => {
+  it("penalidade de rebuy: campeão com 2 rebuys = 15; 4º com 4 rebuys fica no piso de 1", () => {
+    const out = finalizeKnockout({
+      entries: [e("A", null, 2), e("B", 2), e("C", 3, 1), e("D", 4, 4)],
+      prizesCents: PRIZES,
+    });
+    expect(out.ok && out.results.map((r) => [r.entryId, r.points])).toEqual([
+      ["A", 15],
+      ["B", 15.14],
+      ["C", 9.55],
+      ["D", 1],
+    ]);
+  });
+
+  it("usa a penalidade da temporada", () => {
+    const out = finalizeKnockout({ entries: [e("A", null, 2), e("B", 2)], prizesCents: [2600, 1000], rebuyPenalty: 0 });
+    expect(out.ok && out.results.map((r) => r.points)).toEqual([15.14, 11]);
+  });
+
   it("campeão em 1º, eliminados na ordem de eliminação, prêmios e pontos", () => {
     const out = finalizeKnockout({ entries: [e("A"), e("B", 2), e("C", 3), e("D", 4)], prizesCents: PRIZES });
     expect(out.ok).toBe(true);

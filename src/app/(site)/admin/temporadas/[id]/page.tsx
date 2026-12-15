@@ -20,7 +20,7 @@ export default async function EditSeasonPage({ params }: PageProps<"/admin/tempo
   const { supabase } = await requireAdmin(`/admin/temporadas/${id}`);
   const { data: season } = await supabase
     .from("seasons")
-    .select("id, name, starts_on, ends_on, fund_pct, status")
+    .select("id, name, starts_on, ends_on, fund_pct, rebuy_penalty, status")
     .eq("id", id)
     .maybeSingle();
   if (!season) notFound();
@@ -45,7 +45,7 @@ export default async function EditSeasonPage({ params }: PageProps<"/admin/tempo
       <div className="rounded-2xl border border-border bg-surface p-5">
         <SeasonForm
           action={updateSeason.bind(null, season.id)}
-          defaults={{ name: season.name, startsOn: season.starts_on, endsOn: season.ends_on, fundPct: season.fund_pct }}
+          defaults={{ name: season.name, startsOn: season.starts_on, endsOn: season.ends_on, fundPct: season.fund_pct, rebuyPenalty: season.rebuy_penalty }}
           submitLabel="Salvar"
         />
       </div>

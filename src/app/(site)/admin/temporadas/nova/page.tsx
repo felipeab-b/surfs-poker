@@ -3,6 +3,7 @@ import { connection } from "next/server";
 
 import { requireAdmin } from "@/lib/auth";
 import { DEFAULT_FUND_PCT } from "@/lib/poker/payouts";
+import { DEFAULT_REBUY_PENALTY } from "@/lib/poker/ranking";
 
 import { createSeason } from "../actions";
 import { SeasonForm } from "../SeasonForm";
@@ -20,7 +21,7 @@ export default async function NewSeasonPage() {
       <div className="rounded-2xl border border-border bg-surface p-5">
         <SeasonForm
           action={createSeason}
-          defaults={{ name: `Temporada ${year}`, startsOn: `${year}-01-01`, endsOn: `${year}-12-31`, fundPct: DEFAULT_FUND_PCT }}
+          defaults={{ name: `Temporada ${year}`, startsOn: `${year}-01-01`, endsOn: `${year}-12-31`, fundPct: DEFAULT_FUND_PCT, rebuyPenalty: DEFAULT_REBUY_PENALTY }}
           submitLabel="Criar temporada"
         />
       </div>

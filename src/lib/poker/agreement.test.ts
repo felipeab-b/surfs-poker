@@ -130,6 +130,25 @@ describe("settleAgreement", () => {
     ]);
   });
 
+  it("empate com rebuys diferentes: mesma média, cada um com a própria penalidade", () => {
+    const result = settleAgreement({
+      players: 4,
+      remaining: [
+        { playerId: "A", chips: 1500, rebuys: 1 },
+        { playerId: "B", chips: 1500 },
+        { playerId: "C", chips: 640 + 910, rebuys: 1 },
+      ],
+      prizesCents: PRIZES,
+      expectedTotalChips: totalChipsInPlay(910, 4, 2) - 910,
+    });
+    // A e B empatam no topo (C tem mais fichas): média de 2º+3º = 13,84
+    expect(result.ok && result.results.map((x) => [x.playerId, x.position, x.points])).toEqual([
+      ["C", 1, 18],
+      ["A", 2, 10.84],
+      ["B", 2, 13.84],
+    ]);
+  });
+
   it("todos empatados: dividem tudo igualmente", () => {
     const result = settleAgreement({
       players: 2,

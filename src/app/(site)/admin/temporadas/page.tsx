@@ -14,7 +14,7 @@ export default async function SeasonsPage() {
   const { supabase } = await requireAdmin("/admin/temporadas");
   const { data: seasons } = await supabase
     .from("seasons")
-    .select("id, name, starts_on, ends_on, status, fund_pct")
+    .select("id, name, starts_on, ends_on, status, fund_pct, rebuy_penalty")
     .order("starts_on", { ascending: false });
   const hasActive = seasons?.some((s) => s.status === "active");
 
@@ -44,7 +44,7 @@ export default async function SeasonsPage() {
                   <span className="font-medium">{s.name}</span>
                   <span className="font-numeric text-sm text-muted-foreground">
                     {fmt(s.starts_on)}
-                    {s.ends_on ? ` – ${fmt(s.ends_on)}` : ""} · caixinha {formatNumber(s.fund_pct)}%
+                    {s.ends_on ? ` – ${fmt(s.ends_on)}` : ""} · caixinha {formatNumber(s.fund_pct)}% · rebuy −{formatNumber(s.rebuy_penalty)} pts
                   </span>
                 </span>
                 <span

@@ -1,5 +1,5 @@
 import { splitTiedPrize } from "./payouts";
-import { tiedEventPoints } from "./ranking";
+import { DEFAULT_REBUY_PENALTY, tiedEventPoints } from "./ranking";
 
 /** Total de fichas em jogo: `stack × (players + totalRebuys)`. */
 export function totalChipsInPlay(stack: number, players: number, totalRebuys: number): number {
@@ -43,6 +43,8 @@ export function checkChipCount(counts: readonly number[], expectedTotal: number)
 export interface ChipCount {
   playerId: string;
   chips: number;
+  /** Rebuys do jogador na etapa (penalidade de pontos). Padrão 0. */
+  rebuys?: number;
 }
 
 export interface AgreementResult {
@@ -65,13 +67,14 @@ export type SettleAgreementResult =
  * os eliminados mantêm a posição pela ordem de eliminação (posições abaixo dos restantes).
  * - Mais fichas = melhor posição.
  * - Empate em fichas: dividem igualmente a soma dos prêmios das posições ocupadas e
- *   recebem a média dos pontos dessas posições.
+ *   recebem a média dos pontos dessas posições (cada um menos a própria penalidade de rebuy).
  */
 export function settleAgreement({
   players,
   remaining,
   prizesCents,
   expectedTotalChips,
+  rebuyPenalty = DEFAULT_REBUY_PENALTY,
 }: {
   /** Jogadores distintos da etapa (inclui eliminados). */
   players: number;
@@ -79,6 +82,7 @@ export function settleAgreement({
   /** Prêmio por posição (índice 0 = 1º), de `computeEventPayouts`. */
   prizesCents: readonly number[];
   expectedTotalChips: number;
+  rebuyPenalty?: number;
 }): SettleAgreementResult {
   if (remaining.length < 2) {
     return { ok: false, message: "Acordo precisa de pelo menos 2 jogadores na mesa." };
@@ -105,7 +109,6 @@ export function settleAgreement({
     const group = sorted.slice(i, j + 1);
     const positions = group.map((_, k) => i + k + 1);
     const prizes = splitTiedPrize(prizesCents, positions);
-    const points = tiedEventPoints(players, positions);
     group.forEach((entry, k) =>
       results.push({
         playerId: entry.playerId,
@@ -113,7 +116,7 @@ export function settleAgreement({
         position: positions[0]!,
         positionsShared: positions,
         prizeCents: prizes[k]!,
-        points,
+        points: tiedEventPoints(players, positions, entry.rebuys ?? 0, rebuyPenalty),
       }),
     );
     i = j + 1;

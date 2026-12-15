@@ -318,6 +318,7 @@ export type Database = {
           fund_pct: number
           id: string
           name: string
+          rebuy_penalty: number
           starts_on: string
           status: Database["public"]["Enums"]["season_status"]
         }
@@ -328,6 +329,7 @@ export type Database = {
           fund_pct?: number
           id?: string
           name: string
+          rebuy_penalty?: number
           starts_on: string
           status?: Database["public"]["Enums"]["season_status"]
         }
@@ -337,6 +339,7 @@ export type Database = {
           fund_pct?: number
           id?: string
           name?: string
+          rebuy_penalty?: number
           starts_on?: string
           status?: Database["public"]["Enums"]["season_status"]
         }

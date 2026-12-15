@@ -1,10 +1,11 @@
 import { settleAgreement } from "./agreement";
 import { prizeForPosition } from "./payouts";
-import { eventPoints } from "./ranking";
+import { DEFAULT_REBUY_PENALTY, eventPoints } from "./ranking";
 
 export interface FinalizeEntry {
   id: string;
   position: number | null;
+  rebuys: number;
 }
 
 export interface FinalResult {
@@ -24,7 +25,12 @@ function eliminatedPositionsOk(entries: readonly FinalizeEntry[], from: number, 
   return positions.every((p, i) => p === from + i);
 }
 
-function eliminatedResults(entries: readonly FinalizeEntry[], players: number, prizesCents: readonly number[]): FinalResult[] {
+function eliminatedResults(
+  entries: readonly FinalizeEntry[],
+  players: number,
+  prizesCents: readonly number[],
+  rebuyPenalty: number,
+): FinalResult[] {
   return entries.flatMap((e) =>
     e.position === null
       ? []
@@ -33,7 +39,7 @@ function eliminatedResults(entries: readonly FinalizeEntry[], players: number, p
             entryId: e.id,
             position: e.position,
             prizeCents: prizeForPosition(prizesCents, e.position),
-            points: eventPoints(players, e.position),
+            points: eventPoints(players, e.position, e.rebuys, rebuyPenalty),
             finalChips: null,
           },
         ],
@@ -44,9 +50,11 @@ function eliminatedResults(entries: readonly FinalizeEntry[], players: number, p
 export function finalizeKnockout({
   entries,
   prizesCents,
+  rebuyPenalty = DEFAULT_REBUY_PENALTY,
 }: {
   entries: readonly FinalizeEntry[];
   prizesCents: readonly number[];
+  rebuyPenalty?: number;
 }): FinalizeOutcome {
   const players = entries.length;
   const remaining = entries.filter((e) => e.position === null);
@@ -60,8 +68,14 @@ export function finalizeKnockout({
   return {
     ok: true,
     results: [
-      { entryId: champion.id, position: 1, prizeCents: prizeForPosition(prizesCents, 1), points: eventPoints(players, 1), finalChips: null },
-      ...eliminatedResults(entries, players, prizesCents),
+      {
+        entryId: champion.id,
+        position: 1,
+        prizeCents: prizeForPosition(prizesCents, 1),
+        points: eventPoints(players, 1, champion.rebuys, rebuyPenalty),
+        finalChips: null,
+      },
+      ...eliminatedResults(entries, players, prizesCents, rebuyPenalty),
     ],
   };
 }
@@ -75,12 +89,14 @@ export function finalizeAgreement({
   prizesCents,
   chipCounts,
   expectedTotalChips,
+  rebuyPenalty = DEFAULT_REBUY_PENALTY,
 }: {
   entries: readonly FinalizeEntry[];
   prizesCents: readonly number[];
   /** Fichas contadas por entry id (só quem está na mesa). */
   chipCounts: Readonly<Record<string, number>>;
   expectedTotalChips: number;
+  rebuyPenalty?: number;
 }): FinalizeOutcome {
   const players = entries.length;
   const remaining = entries.filter((e) => e.position === null);
@@ -93,9 +109,10 @@ export function finalizeAgreement({
 
   const settled = settleAgreement({
     players,
-    remaining: remaining.map((e) => ({ playerId: e.id, chips: chipCounts[e.id]! })),
+    remaining: remaining.map((e) => ({ playerId: e.id, chips: chipCounts[e.id]!, rebuys: e.rebuys })),
     prizesCents,
     expectedTotalChips,
+    rebuyPenalty,
   });
   if (!settled.ok) return settled;
 
@@ -109,7 +126,7 @@ export function finalizeAgreement({
         points: r.points,
         finalChips: r.chips,
       })),
-      ...eliminatedResults(entries, players, prizesCents),
+      ...eliminatedResults(entries, players, prizesCents, rebuyPenalty),
     ],
   };
 }

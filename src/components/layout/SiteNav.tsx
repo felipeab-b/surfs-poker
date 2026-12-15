@@ -9,6 +9,7 @@ const LINKS = [
   { href: "/", label: "Ranking" },
   { href: "/etapas", label: "Etapas" },
   { href: "/ranking/geral", label: "Geral" },
+  { href: "/regras", label: "Regras" },
 ] as const;
 
 function isActive(href: string, pathname: string | null) {

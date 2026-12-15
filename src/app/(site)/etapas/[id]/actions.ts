@@ -161,7 +161,11 @@ export async function finishKnockout(eventId: string): Promise<LiveActionResult>
   const { admin, event } = ctx;
 
   const live = deriveLive(event, Date.now());
-  const outcome = finalizeKnockout({ entries: event.entries, prizesCents: live.payouts.prizesCents });
+  const outcome = finalizeKnockout({
+    entries: event.entries,
+    prizesCents: live.payouts.prizesCents,
+    rebuyPenalty: event.rebuyPenalty,
+  });
   if (!outcome.ok) return outcome;
 
   const failed = await save(admin, eventId, "knockout", outcome.results);
@@ -186,6 +190,7 @@ export async function finishAgreement(eventId: string, chipCounts: Record<string
     prizesCents: live.payouts.prizesCents,
     chipCounts: parsedCounts.data,
     expectedTotalChips: live.expectedTotalChips,
+    rebuyPenalty: event.rebuyPenalty,
   });
   if (!outcome.ok) return outcome;
 

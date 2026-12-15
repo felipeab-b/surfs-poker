@@ -25,6 +25,8 @@ export type LiveEventData = {
   endedBy: Enums<"end_mode"> | null;
   seasonName: string | null;
   fundPct: number | undefined;
+  /** Pontos descontados por rebuy (da temporada). */
+  rebuyPenalty: number | undefined;
   buyInCents: number;
   rebuyPriceCents: number;
   kits: number;
@@ -51,7 +53,7 @@ export async function loadLiveEvent(supabase: SupabaseClient<Database>, id: stri
       .select(
         `id, date, location, status, end_mode, ended_by, buy_in_cents, rebuy_price_cents, kits, chips_per_color,
          started_at, paused_at, total_paused_ms,
-         season:seasons(name, fund_pct),
+         season:seasons(name, fund_pct, rebuy_penalty),
          event_levels(idx, small_blind, big_blind, minutes, is_break, rebuy_open, color_up_label),
          entries(id, rebuys, position, eliminated_by, eliminated_at, final_chips, prize_cents, points,
                  player:players!entries_player_id_fkey(id, name, nickname, avatar_url)),
@@ -78,6 +80,7 @@ export async function loadLiveEvent(supabase: SupabaseClient<Database>, id: stri
     endedBy: e.ended_by,
     seasonName: e.season?.name ?? null,
     fundPct: e.season?.fund_pct,
+    rebuyPenalty: e.season?.rebuy_penalty,
     buyInCents: e.buy_in_cents,
     rebuyPriceCents: e.rebuy_price_cents,
     kits: e.kits,

@@ -3,10 +3,10 @@ export const BIG_BLIND_LADDER = [
   4, 10, 20, 30, 50, 100, 150, 200, 300, 400, 600, 800, 1000, 1500, 2000,
 ] as const;
 
-/** Color up: a ficha sai quando o big blind chega ao limite. */
+/** Color up: a ficha `chip` sai quando o big blind chega a `atBigBlind` e vira fichas de `to`. */
 export const COLOR_UPS = [
-  { chip: 1, atBigBlind: 20 },
-  { chip: 5, atBigBlind: 200 },
+  { chip: 1, to: 5, atBigBlind: 20 },
+  { chip: 5, to: 25, atBigBlind: 200 },
 ] as const;
 
 export const DEFAULT_LEVEL_MINUTES = 20;

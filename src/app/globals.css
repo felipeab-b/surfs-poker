@@ -116,6 +116,48 @@
     }
   }
 
+  /* Regras → color up: as fichas pequenas deslizam e somem; a ficha nova "nasce". */
+  --animate-chip-merge: chip-merge 3.2s ease-in-out infinite;
+  --animate-chip-pop: chip-pop 3.2s ease-in-out infinite;
+
+  @keyframes chip-merge {
+    0%,
+    15% {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    45%,
+    85% {
+      transform: translateX(var(--merge-x, 3rem));
+      opacity: 0;
+    }
+    100% {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes chip-pop {
+    0%,
+    40% {
+      transform: scale(0.6);
+      opacity: 0.25;
+    }
+    55% {
+      transform: scale(1.12);
+      opacity: 1;
+    }
+    65%,
+    88% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(0.6);
+      opacity: 0.25;
+    }
+  }
+
   @keyframes wave-drift {
     from {
       transform: translateX(0);

@@ -90,6 +90,7 @@ describe("deriveLive", () => {
     const l2 = deriveLive(base, at(25));
     expect(l2.levelNumber).toBe(2);
     expect(l2.banners.colorUp).toBe("COLOR UP: retirem as fichas de 1");
+    expect(l2.banners.colorUpRules).toEqual([{ chip: 1, to: 5, atBigBlind: 20 }]);
 
     const l4 = deriveLive(base, at(65));
     expect(l4.levelNumber).toBe(4);
@@ -98,7 +99,7 @@ describe("deriveLive", () => {
 
     const brk = deriveLive(base, at(85));
     expect(brk.levelNumber).toBeNull();
-    expect(brk.banners).toEqual({ lastRebuyLevel: false, isBreak: true, colorUp: null });
+    expect(brk.banners).toEqual({ lastRebuyLevel: false, isBreak: true, colorUp: null, colorUpRules: [] });
   });
 
   it("nível repetido depois do fim não repete os avisos", () => {
@@ -106,5 +107,6 @@ describe("deriveLive", () => {
     const s = deriveLive(base, at(total + 5));
     expect(s.timer.repeat).toBe(1);
     expect(s.banners.colorUp).toBeNull();
+    expect(s.banners.colorUpRules).toEqual([]);
   });
 });

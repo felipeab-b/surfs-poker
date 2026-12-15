@@ -11,6 +11,7 @@ import type { LiveState } from "@/lib/poker/live";
 import { cn } from "@/lib/utils";
 
 import { Banners } from "./Banners";
+import { ColorUpCalculator } from "./ColorUpCalculator";
 import { WaveProgress } from "./WaveProgress";
 
 type Op = "start" | "pause" | "resume" | "skip" | "back";
@@ -61,6 +62,7 @@ export function TimerPanel({
         Próximo: <span className="font-numeric text-foam">{live.nextPlayLevel.smallBlind}/{live.nextPlayLevel.bigBlind}</span>
       </p>
       <Banners banners={live.banners} />
+      {live.banners.colorUpRules.length > 0 && <ColorUpCalculator rules={live.banners.colorUpRules} />}
       {isAdmin && (
         <div className="mt-1 flex items-center gap-2">
           <Button type="button" variant="secondary" size="icon" aria-label="Voltar nível" disabled={pending || timer.status === "not_started"} onClick={() => onTimer("back")}>

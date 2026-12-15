@@ -28,22 +28,37 @@ describe("avatarError", () => {
 });
 
 describe("seasonSchema", () => {
-  it("fim opcional e % da caixinha", () => {
-    expect(seasonSchema.parse({ name: "2027", startsOn: "2027-01-01", endsOn: "", fundPct: "10" })).toEqual({
+  it("fim opcional, % da caixinha e penalidade de rebuy", () => {
+    expect(
+      seasonSchema.parse({ name: "2027", startsOn: "2027-01-01", endsOn: "", fundPct: "10", rebuyPenalty: "3" }),
+    ).toEqual({
       name: "2027",
       startsOn: "2027-01-01",
       endsOn: null,
       fundPct: 10,
+      rebuyPenalty: 3,
     });
   });
 
+  it("penalidade de rebuy: 0 a 100, até 2 casas", () => {
+    const parse = (rebuyPenalty: string) =>
+      seasonSchema.safeParse({ name: "x", startsOn: "2027-01-01", endsOn: "", fundPct: "10", rebuyPenalty });
+    expect(parse("0").success).toBe(true);
+    expect(parse("1.5").success).toBe(true);
+    expect(parse("2.25").success).toBe(true);
+    expect(parse("-1").success).toBe(false);
+    expect(parse("101").success).toBe(false);
+    expect(parse("1.555").success).toBe(false);
+    expect(parse("abc").success).toBe(false);
+  });
+
   it("fim antes do início é inválido", () => {
-    const r = seasonSchema.safeParse({ name: "x", startsOn: "2027-06-01", endsOn: "2027-01-01", fundPct: "10" });
+    const r = seasonSchema.safeParse({ name: "x", startsOn: "2027-06-01", endsOn: "2027-01-01", fundPct: "10", rebuyPenalty: "3" });
     expect(r.success).toBe(false);
   });
 
   it("% fora do intervalo", () => {
-    expect(seasonSchema.safeParse({ name: "x", startsOn: "2027-01-01", endsOn: "", fundPct: "101" }).success).toBe(false);
+    expect(seasonSchema.safeParse({ name: "x", startsOn: "2027-01-01", endsOn: "", fundPct: "101", rebuyPenalty: "3" }).success).toBe(false);
   });
 });
 

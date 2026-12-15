@@ -43,6 +43,7 @@ src/
     etapas/[id]/page.tsx      # etapa ao vivo / resumo
     etapas/[id]/timer/page.tsx# timer em tela cheia (TV)
     jogadores/[id]/page.tsx   # perfil + estatísticas
+    regras/page.tsx           # página de regras
     admin/                    # jogadores, temporadas
   lib/
     poker/                    # regras de negócio (puras + testadas)
@@ -52,6 +53,8 @@ src/
       ranking.ts
       timer.ts
       stats.ts
+      colorUp.ts
+    cards/hands.ts            # baralho e ranking das mãos (conteúdo de /regras)
     supabase/                 # clients server/browser
   components/
 supabase/migrations/
@@ -204,7 +207,14 @@ Cada etapa escolhe um **modo de encerramento** (`endMode`) na criação:
 - Exemplo (teste): 4 jogadores, 2 rebuys → pote R$ 120 → caixinha R$ 12 → prêmios R$ 76 / R$ 32.
 
 ### Ranking (`lib/poker/ranking.ts`)
-- Pontos por etapa: `10 × √(players) / √(position)` + **1 ponto de presença**. Arredondar para 2 casas.
+- Pontos por etapa: `10 × √(players) / √(position)` + **1 ponto de presença** − **3 pontos por rebuy**.
+  Arredondar para 2 casas.
+  - A penalidade é configurável por temporada (`rebuy_penalty`, padrão 3).
+  - Piso: ninguém fica com menos de **1 ponto** na etapa (a presença está garantida).
+  - Ideia: com 4 jogadores, ganhar com 2 rebuys (21 − 6 = 15) vale menos que ficar em 2º sem rebuy (15,14).
+  - Exemplos (testes), 4 jogadores: 1º com 0 rebuys = 21,00 · 1º com 2 rebuys = 15,00 ·
+    4º com 4 rebuys = 11 − 12 → 1,00 (piso).
+  - Os pontos são gravados em `entries` ao finalizar: mudar a penalidade não recalcula etapas já encerradas.
 - Ranking da temporada = soma dos pontos das etapas da temporada.
 - Desempate: mais vitórias → mais ITM → melhor média de posição.
 - Ranking geral (all-time) = soma de todas as temporadas.
@@ -220,6 +230,17 @@ Cada etapa escolhe um **modo de encerramento** (`endMode`) na criação:
 - Dois eliminados na mesma mão: quem tinha **mais fichas no início da mão** fica melhor colocado.
   O admin escolhe a ordem na UI.
 - Botão de **desfazer** a última eliminação/rebuy (erro na mesa acontece).
+
+### Color up (`lib/poker/colorUp.ts`)
+Quando uma ficha pequena deixa de ser útil, todos trocam essas fichas por fichas maiores.
+- No big blind **20**: as fichas de **1** saem e viram fichas de **5** (5 × 1 = 1 × 5).
+- No big blind **200**: as fichas de **5** saem e viram fichas de **25** (5 × 5 = 1 × 25).
+- **Sobra** que não fecha uma ficha nova: arredonda. Se a sobra vale **metade ou mais** da ficha nova,
+  o jogador ganha uma ficha nova; se vale menos, perde a sobra.
+  - Ex.: 13 fichas de 1 → 2 fichas de 5 + sobra 3 (≥ 2,5) → 3 fichas de 5.
+  - Ex.: 11 fichas de 1 → 2 fichas de 5 + sobra 1 (< 2,5) → 2 fichas de 5.
+- Ninguém é eliminado por perder sobra: um jogador cuja única ficha seja a sobra fica com 1 ficha nova.
+- Na etapa ao vivo, o aviso de color up mostra a regra e uma calculadora rápida ("quantas fichas de 1 você tem?").
 
 ### Fim mútuo (`lib/poker/agreement.ts`) — só no modo `agreement`
 1. O admin toca em **"Propor encerramento"**. O timer pausa.
@@ -250,6 +271,61 @@ Cada etapa escolhe um **modo de encerramento** (`endMode`) na criação:
 
 ---
 
+## 📖 Página de regras (`/regras`)
+
+Uma página pública, bonita e didática, explicando **todas as regras do grupo** e o básico do Texas Hold'em.
+Acessível pelo header, pela etapa ao vivo e por um botão "?" discreto no timer.
+
+- **Nenhum número escrito à mão:** valores, tabelas e exemplos saem das constantes e funções de
+  `lib/poker/` (buy-in, penalidade, divisão do pote, escada de blinds). Mudou a regra, a página muda junto.
+- Visuais feitos com componentes próprios (`PlayingCard`, `Chip`, diagramas em SVG/CSS), sem imagens externas.
+- Índice fixo no topo (âncoras); no celular vira um menu horizontal rolável.
+
+### Seções
+1. **Como é uma noite:** linha do tempo visual (chegada → fichas → blinds subindo → fim do rebuy →
+   intervalo → reta final → premiação).
+2. **Fichas e stack:** fórmula das fichas por cor e uma mini calculadora (jogadores + kits → fichas por pessoa),
+   usando `Chip`.
+3. **Blinds e tempos:** tabela de níveis gerada por `blinds.ts`, destacando o último nível de rebuy, o
+   intervalo e os color ups. Explicar o que são small e big blind.
+4. **Rebuy:** preço, prazo, limite físico do kit e a penalidade de pontos, com exemplo.
+5. **Color up:** ilustração "5 fichas de 1 → 1 ficha de 5" com `Chip` animado, regra da sobra e exemplos.
+6. **Pote e premiação:** simulador com sliders (jogadores, rebuys) mostrando pote, caixinha e prêmios
+   ao vivo, via `payouts.ts`.
+7. **Ranking:** fórmula, tabela de exemplo (4 e 8 jogadores), penalidade de rebuy, desempate e
+   caixinha da temporada.
+8. **Modos de encerramento:** torneio × fim mútuo, com o passo a passo do acordo e da contagem.
+9. **Ranking das mãos** (da mais forte para a mais fraca), cada uma com 5 `PlayingCard`; as cartas que
+   formam a mão ficam em destaque e as que só desempatam (kickers) ficam esmaecidas:
+
+   | # | Mão | Exemplo |
+   |---|-----|---------|
+   | 1 | Royal Flush | A♠ K♠ Q♠ J♠ 10♠ |
+   | 2 | Straight Flush | 9♥ 8♥ 7♥ 6♥ 5♥ |
+   | 3 | Quadra | K♣ K♦ K♥ K♠ · 3♦ |
+   | 4 | Full House | Q♠ Q♥ Q♦ 7♣ 7♠ |
+   | 5 | Flush | A♦ J♦ 8♦ 6♦ 2♦ |
+   | 6 | Sequência | 10♣ 9♦ 8♠ 7♥ 6♣ |
+   | 7 | Trinca | 7♠ 7♥ 7♦ · K♣ 2♠ |
+   | 8 | Dois Pares | J♥ J♣ 4♠ 4♦ · A♥ |
+   | 9 | Um Par | A♠ A♦ · 9♣ 6♥ 3♠ |
+   | 10 | Carta Alta | A♣ · Q♦ 9♠ 5♥ 3♣ |
+
+   Logo abaixo: **ordem das cartas** (A K Q J 10 9 8 7 6 5 4 3 2, com o Ás também valendo 1 na sequência
+   A-2-3-4-5), **naipes não têm valor**, kicker e pote dividido em empate.
+10. **Ordem do jogo:** diagrama da mesa com Dealer, Small e Big (usando o visual dos botões) e a ordem
+    de uma mão: blinds → 2 cartas para cada → apostas (começa à esquerda do big) → flop → apostas
+    (começa à esquerda do dealer) → turn → apostas → river → apostas → showdown. Explicar check, call,
+    raise, fold e all-in em uma linha cada.
+
+### Componente `PlayingCard`
+- Props: `rank`, `suit`, `size` (`sm|md|lg`), `dimmed`, `faceDown`.
+- Frente creme (`--foam`), ♥♦ em `--red` e ♠♣ em `--night`; verso com o padrão de ondas do baralho Surfs.
+
+---
+
+---
+
 ## ⏱️ Timer (`lib/poker/timer.ts`)
 
 Sem websocket. O estado do timer fica no banco e cada cliente calcula sozinho:
@@ -271,7 +347,8 @@ Com `elapsed` + a lista de níveis → nível atual, tempo restante, próximo n�
 
 ```sql
 players       (id, name, nickname, avatar_url, created_at)
-seasons       (id, name, starts_on, ends_on, status['active','finished'], fund_pct default 10)
+seasons       (id, name, starts_on, ends_on, status['active','finished'], fund_pct default 10,
+               rebuy_penalty numeric default 3)
 events        (id, season_id, date, location, status['scheduled','running','finished'],
                end_mode['knockout','agreement'] default 'knockout',
                ended_by['knockout','agreement'] null,
@@ -306,7 +383,7 @@ event_actions (id, event_id, entry_id, kind['rebuy','elimination'], created_at) 
 - Setup Next + Supabase + Tailwind/shadcn + Vitest
 - Design system: tokens da paleta, fontes, `Chip`, `Wave`, textura de feltro, logo/favicon em `public/brand/`
 - Migrations + RLS
-- `lib/poker/*` completo **com testes** (chips, blinds, payouts, ranking, timer, agreement)
+- `lib/poker/*` completo **com testes** (chips, blinds, payouts, ranking, timer, agreement, colorUp)
 
 **Fase 2 — Etapa ao vivo (MVP para a próxima noite)**
 - CRUD de jogadores e temporadas (admin)
@@ -320,6 +397,7 @@ event_actions (id, event_id, entry_id, kind['rebuy','elimination'], created_at) 
 **Fase 3 — Ranking e histórico**
 - Ranking da temporada e geral, histórico de etapas, resumo de cada etapa
 - Encerrar temporada → paga caixinha
+- Página `/regras` completa, com `PlayingCard`, simulador de pote e ranking das mãos
 
 **Fase 4 — Firulas**
 - Perfil com estatísticas, carrasco/freguês, conquistas, gráficos de evolução no ranking

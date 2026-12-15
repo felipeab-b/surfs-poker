@@ -1,6 +1,7 @@
 import { totalChipsInPlay } from "./agreement";
 import { isLastRebuyLevel } from "./blinds";
 import { availableRebuys, canRebuy, remainingRebuys, stackValue } from "./chips";
+import { colorUpsBetween, type ColorUpRule } from "./colorUp";
 import { computeEventPayouts, type EventPayouts } from "./payouts";
 import { nextEliminationPosition } from "./ranking";
 import { getTimerSnapshot, type TimerSnapshot, type TimerState } from "./timer";
@@ -38,6 +39,8 @@ export interface LiveBanners {
   lastRebuyLevel: boolean;
   isBreak: boolean;
   colorUp: string | null;
+  /** Regras do color up do nível atual (para a calculadora); vazio se não há color up agora. */
+  colorUpRules: ColorUpRule[];
 }
 
 export interface LiveState<E extends LiveEntry> {
@@ -63,6 +66,12 @@ export interface LiveState<E extends LiveEntry> {
   /** Total que a contagem de fichas do fim mútuo precisa bater. */
   expectedTotalChips: number;
   champion: E | null;
+}
+
+/** Big blind do nível de jogo anterior ao índice `index` (ignora intervalos). */
+function previousPlayBigBlind(levels: readonly LiveLevel[], index: number): number | null {
+  for (let i = index - 1; i >= 0; i--) if (!levels[i]!.isBreak) return levels[i]!.bigBlind;
+  return null;
 }
 
 /** Estado derivado da etapa ao vivo num instante `now` (ms). Função pura. */
@@ -118,6 +127,10 @@ export function deriveLive<E extends LiveEntry>(
       lastRebuyLevel: firstPass && isLastRebuyLevel(input.levels, timer.levelIndex),
       isBreak: level.isBreak,
       colorUp: firstPass ? level.colorUpLabel : null,
+      colorUpRules:
+        firstPass && level.colorUpLabel !== null
+          ? colorUpsBetween(previousPlayBigBlind(input.levels, timer.levelIndex), level.bigBlind)
+          : [],
     },
     nextEliminationPosition: remaining.length >= 2 ? nextEliminationPosition(players, eliminated.length) : null,
     expectedTotalChips: totalChipsInPlay(stack, players, totalRebuys),

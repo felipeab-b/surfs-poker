@@ -17,6 +17,7 @@ function parse(formData: FormData) {
     startsOn: text(formData, "startsOn"),
     endsOn: text(formData, "endsOn"),
     fundPct: text(formData, "fundPct").replace(",", "."),
+    rebuyPenalty: text(formData, "rebuyPenalty").replace(",", "."),
   });
 }
 
@@ -30,6 +31,7 @@ export async function createSeason(_prev: ActionState, formData: FormData): Prom
     starts_on: parsed.data.startsOn,
     ends_on: parsed.data.endsOn,
     fund_pct: parsed.data.fundPct,
+    rebuy_penalty: parsed.data.rebuyPenalty,
   });
   if (error?.code === "23505") {
     return { ok: false, message: "Já existe uma temporada ativa. Encerre a atual antes de abrir outra." };
@@ -52,6 +54,7 @@ export async function updateSeason(id: string, _prev: ActionState, formData: For
       starts_on: parsed.data.startsOn,
       ends_on: parsed.data.endsOn,
       fund_pct: parsed.data.fundPct,
+      rebuy_penalty: parsed.data.rebuyPenalty,
     })
     .eq("id", id);
   if (error) return { ok: false, message: "Não foi possível salvar a temporada." };

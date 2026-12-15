@@ -1,6 +1,7 @@
 "use client";
 
-import { Undo2 } from "lucide-react";
+import { BookOpen, Undo2 } from "lucide-react";
+import Link from "next/link";
 import { useState, useTransition } from "react";
 
 import {
@@ -71,10 +72,18 @@ export function LiveEvent({ initial, isAdmin }: { initial: LiveEventData; isAdmi
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <p className="text-sm text-sea">
-          {EVENT_STATUS_LABEL[data.status]} · {END_MODE_LABEL[data.endMode]}
-          {data.seasonName ? ` · ${data.seasonName}` : ""}
-        </p>
+        <div className="flex items-start justify-between gap-3">
+          <p className="text-sm text-sea">
+            {EVENT_STATUS_LABEL[data.status]} · {END_MODE_LABEL[data.endMode]}
+            {data.seasonName ? ` · ${data.seasonName}` : ""}
+          </p>
+          <Link
+            href="/regras"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg text-sm text-muted-foreground hover:text-foam focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+          >
+            <BookOpen className="size-4" /> Regras
+          </Link>
+        </div>
         <h1 className="font-display text-4xl tracking-wide">{formatEventDate(data.date)}</h1>
         {data.location && <p className="text-muted-foreground">{data.location}</p>}
       </div>

@@ -1,4 +1,8 @@
 export const PRESENCE_POINTS = 1;
+/** Pontos descontados por rebuy (padrão; cada temporada pode mudar em `rebuy_penalty`). */
+export const DEFAULT_REBUY_PENALTY = 3;
+/** Piso de pontos numa etapa: a presença está garantida. */
+export const MIN_EVENT_POINTS = PRESENCE_POINTS;
 
 export function round2(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
@@ -14,19 +18,44 @@ function rawEventPoints(players: number, position: number): number {
   return (10 * Math.sqrt(players)) / Math.sqrt(position) + PRESENCE_POINTS;
 }
 
-/** Pontos por etapa: `10 × √players / √position + 1` (presença), 2 casas. */
-export function eventPoints(players: number, position: number): number {
-  return round2(rawEventPoints(players, position));
+function rebuyDiscount(rebuys: number, penalty: number): number {
+  if (!Number.isInteger(rebuys) || rebuys < 0) throw new RangeError(`rebuys inválido: ${rebuys}`);
+  if (!Number.isFinite(penalty) || penalty < 0) throw new RangeError(`penalidade inválida: ${penalty}`);
+  return rebuys * penalty;
+}
+
+/** Aplica a penalidade de rebuy e o piso de 1 ponto, arredondando para 2 casas. */
+function withPenalty(base: number, rebuys: number, penalty: number): number {
+  return Math.max(MIN_EVENT_POINTS, round2(base - rebuyDiscount(rebuys, penalty)));
 }
 
 /**
- * Empate: cada um recebe a média dos pontos das posições que os empatados ocupam.
- * A média usa os valores exatos e arredonda só no fim (evita arredondamento duplo).
+ * Pontos por etapa: `10 × √players / √position + 1` (presença) − `penalty × rebuys`, 2 casas.
+ * Piso de 1 ponto.
  */
-export function tiedEventPoints(players: number, positions: readonly number[]): number {
+export function eventPoints(
+  players: number,
+  position: number,
+  rebuys = 0,
+  penalty: number = DEFAULT_REBUY_PENALTY,
+): number {
+  return withPenalty(rawEventPoints(players, position), rebuys, penalty);
+}
+
+/**
+ * Empate: cada um recebe a média dos pontos das posições que os empatados ocupam,
+ * menos a própria penalidade de rebuy. A média usa os valores exatos e arredonda
+ * só no fim (evita arredondamento duplo).
+ */
+export function tiedEventPoints(
+  players: number,
+  positions: readonly number[],
+  rebuys = 0,
+  penalty: number = DEFAULT_REBUY_PENALTY,
+): number {
   if (positions.length === 0) throw new RangeError("positions vazio");
   const sum = positions.reduce((s, p) => s + rawEventPoints(players, p), 0);
-  return round2(sum / positions.length);
+  return withPenalty(sum / positions.length, rebuys, penalty);
 }
 
 /**
