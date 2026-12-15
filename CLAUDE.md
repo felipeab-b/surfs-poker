@@ -275,9 +275,12 @@ entries       (id, event_id, player_id, rebuys, position null, eliminated_by nul
                eliminated_at null, final_chips null, prize_cents default 0,
                points numeric default 0)
 season_payouts(season_id, player_id, position, amount_cents)
+event_actions (id, event_id, entry_id, kind['rebuy','elimination'], created_at)  -- log p/ desfazer
 ```
 
 - Pontos e prêmios são **calculados pela lógica em `lib/poker`** ao finalizar a etapa e gravados em `entries`.
+- Mutações da etapa ao vivo passam por RPCs `security definer` que travam a etapa (`add_rebuy`,
+  `eliminate_entry`, `undo_last_action`, `finalize_event`); `server_now()` corrige o relógio dos clientes.
 - **RLS:** leitura pública (`anon`), escrita só para usuários admin (tabela `admins(user_id)`).
 - **Storage:** bucket público `avatars` (`players/{id}/…`), escrita só admin. O navegador reduz a foto
   para 512 px (WebP) antes do upload.
@@ -315,6 +318,6 @@ season_payouts(season_id, player_id, position, amount_cents)
 
 <!-- Atualize ao terminar cada fase -->
 - [x] Fase 1
-- [ ] Fase 2
+- [x] Fase 2
 - [ ] Fase 3
 - [ ] Fase 4

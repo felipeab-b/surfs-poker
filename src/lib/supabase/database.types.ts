@@ -95,6 +95,46 @@ export type Database = {
           },
         ]
       }
+      event_actions: {
+        Row: {
+          created_at: string
+          entry_id: string
+          event_id: string
+          id: number
+          kind: Database["public"]["Enums"]["event_action_kind"]
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          entry_id: string
+          event_id: string
+          id?: never
+          kind: Database["public"]["Enums"]["event_action_kind"]
+        }
+        Update: {
+          created_at?: string
+          entry_id?: string
+          event_id?: string
+          id?: never
+          kind?: Database["public"]["Enums"]["event_action_kind"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_actions_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "entries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_actions_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       event_levels: {
         Row: {
           big_blind: number
@@ -307,10 +347,33 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _lock_open_event: { Args: { p_event_id: string }; Returns: string }
+      add_rebuy: {
+        Args: { p_entry_id: string; p_max_total_rebuys: number }
+        Returns: undefined
+      }
+      eliminate_entry: {
+        Args: { p_eliminated_by: string | null; p_entry_id: string; p_position: number }
+        Returns: undefined
+      }
+      finalize_event: {
+        Args: {
+          p_ended_by: Database["public"]["Enums"]["end_mode"]
+          p_event_id: string
+          p_results: Json
+        }
+        Returns: undefined
+      }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      server_now: { Args: Record<PropertyKey, never>; Returns: string }
+      undo_last_action: {
+        Args: { p_event_id: string }
+        Returns: Database["public"]["Enums"]["event_action_kind"]
+      }
     }
     Enums: {
       end_mode: "knockout" | "agreement"
+      event_action_kind: "rebuy" | "elimination"
       event_status: "scheduled" | "running" | "finished"
       season_status: "active" | "finished"
     }
@@ -441,6 +504,7 @@ export const Constants = {
   public: {
     Enums: {
       end_mode: ["knockout", "agreement"],
+      event_action_kind: ["rebuy", "elimination"],
       event_status: ["scheduled", "running", "finished"],
       season_status: ["active", "finished"],
     },

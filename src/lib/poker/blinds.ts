@@ -130,7 +130,10 @@ export function buildLevels({
  * Último nível **de jogo** que ainda aceita rebuy (para o banner "ÚLTIMO NÍVEL DE REBUY").
  * O intervalo seguinte também aceita rebuy, mas não conta como nível.
  */
-export function isLastRebuyLevel(levels: readonly BlindLevel[], idx: number): boolean {
+export function isLastRebuyLevel(
+  levels: readonly Pick<BlindLevel, "isBreak" | "rebuyOpen">[],
+  idx: number,
+): boolean {
   const level = levels[idx];
   if (!level || level.isBreak || !level.rebuyOpen) return false;
   return !levels.slice(idx + 1).some((l) => l.rebuyOpen && !l.isBreak);
