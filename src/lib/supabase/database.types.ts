@@ -352,6 +352,10 @@ export type Database = {
         Args: { p_entry_id: string; p_max_total_rebuys: number }
         Returns: undefined
       }
+      close_season: {
+        Args: { p_payouts: Json; p_season_id: string }
+        Returns: undefined
+      }
       eliminate_entry: {
         Args: { p_eliminated_by: string | null; p_entry_id: string; p_position: number }
         Returns: undefined

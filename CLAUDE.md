@@ -208,6 +208,10 @@ Cada etapa escolhe um **modo de encerramento** (`endMode`) na criação:
 - Desempate: mais vitórias → mais ITM → melhor média de posição.
 - Ranking geral (all-time) = soma de todas as temporadas.
 - **Fim da temporada:** caixinha paga ao top 3 do ranking em **50 / 30 / 20**.
+  - Caixinha acumulada = soma, por etapa encerrada, de `pote − prêmios pagos` (`lib/poker/season.ts`).
+  - Cada fatia arredonda para R$ 1,00 para baixo e a sobra vai para o 1º. Empate total no ranking:
+    os empatados dividem as fatias das posições que ocupam. Menos de 3 no ranking: a fatia que sobra vai para o 1º.
+  - Só dá para encerrar com todas as etapas da temporada encerradas (RPC `close_season`).
 
 ### Eliminações
 - Ao eliminar, registrar **quem eliminou** (opcional).
@@ -281,6 +285,7 @@ event_actions (id, event_id, entry_id, kind['rebuy','elimination'], created_at) 
 - Pontos e prêmios são **calculados pela lógica em `lib/poker`** ao finalizar a etapa e gravados em `entries`.
 - Mutações da etapa ao vivo passam por RPCs `security definer` que travam a etapa (`add_rebuy`,
   `eliminate_entry`, `undo_last_action`, `finalize_event`); `server_now()` corrige o relógio dos clientes.
+- Encerrar temporada: RPC `close_season` (grava `season_payouts` e marca a temporada como `finished`).
 - **RLS:** leitura pública (`anon`), escrita só para usuários admin (tabela `admins(user_id)`).
 - **Storage:** bucket público `avatars` (`players/{id}/…`), escrita só admin. O navegador reduz a foto
   para 512 px (WebP) antes do upload.
@@ -319,5 +324,5 @@ event_actions (id, event_id, entry_id, kind['rebuy','elimination'], created_at) 
 <!-- Atualize ao terminar cada fase -->
 - [x] Fase 1
 - [x] Fase 2
-- [ ] Fase 3
+- [x] Fase 3
 - [ ] Fase 4

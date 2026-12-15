@@ -7,7 +7,7 @@ import { PlayerAvatar } from "@/components/players/PlayerAvatar";
 import { displayName, type LiveEventData } from "@/lib/events/live-data";
 import { formatCents, formatNumber } from "@/lib/format";
 import { END_MODE_LABEL, formatEventDate } from "@/lib/labels";
-import { computeEventPayouts } from "@/lib/poker/payouts";
+import { potCents } from "@/lib/poker/payouts";
 import { cn } from "@/lib/utils";
 
 import { ConfettiOnce } from "./Confetti";
@@ -26,13 +26,15 @@ export function EventSummary({ data }: { data: LiveEventData }) {
   );
   const champions = standings.filter((e) => e.position === 1);
   const totalRebuys = data.entries.reduce((s, e) => s + e.rebuys, 0);
-  const payouts = computeEventPayouts({
+  const pot = potCents({
     buyInCents: data.buyInCents,
     rebuyPriceCents: data.rebuyPriceCents,
     players: data.entries.length,
     totalRebuys,
-    fundPct: data.fundPct,
   });
+  // O que a etapa deixou na caixinha: pote − prêmios gravados na finalização.
+  const fund = Math.max(0, pot - data.entries.reduce((s, e) => s + e.prizeCents, 0));
+  const championPoints = champions[0]?.points ?? 0;
   const byPlayer = new Map(data.entries.map((e) => [e.playerId, e.player]));
   const agreement = data.endedBy === "agreement";
 
@@ -56,7 +58,12 @@ export function EventSummary({ data }: { data: LiveEventData }) {
         </div>
         <p className="font-display text-5xl tracking-wide text-gold">{champions.map((c) => displayName(c.player)).join(" & ")}</p>
         <p className="text-lg text-foam">{championPhrase(champions.map((c) => displayName(c.player)))}</p>
-        <p className="font-numeric text-3xl text-gold">{formatCents(champions.reduce((s, c) => s + c.prizeCents, 0) / Math.max(1, champions.length))}</p>
+        <p className="flex items-baseline gap-4 font-numeric">
+          <span className="text-3xl text-gold">{formatCents(champions.reduce((s, c) => s + c.prizeCents, 0) / Math.max(1, champions.length))}</span>
+          <span className="text-xl text-foam">
+            +{formatNumber(championPoints)} <span className="text-sm text-muted-foreground">pts</span>
+          </span>
+        </p>
         {agreement && (
           <span className="rounded-full border border-sea/50 bg-sea/15 px-4 py-1 font-display text-xl tracking-wide text-sea">
             ENCERRADA POR ACORDO
@@ -65,8 +72,8 @@ export function EventSummary({ data }: { data: LiveEventData }) {
       </FeltBackground>
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <Stat label="Pote" value={formatCents(payouts.potCents)} gold />
-        <Stat label="Caixinha da temporada" value={formatCents(payouts.fundCents)} />
+        <Stat label="Pote" value={formatCents(pot)} gold />
+        <Stat label="Para a caixinha" value={formatCents(fund)} />
         <Stat label="Rebuys" value={String(totalRebuys)} />
       </div>
 
@@ -104,9 +111,14 @@ export function EventSummary({ data }: { data: LiveEventData }) {
           })}
         </ol>
       </section>
-      <Link href="/etapas" className="self-start text-sea hover:underline">
-        Ver todas as etapas
-      </Link>
+      <nav className="flex flex-wrap gap-x-6 gap-y-2">
+        <Link href="/" className="text-sea hover:underline">
+          Ver ranking da temporada
+        </Link>
+        <Link href="/etapas" className="text-sea hover:underline">
+          Ver todas as etapas
+        </Link>
+      </nav>
     </section>
   );
 }

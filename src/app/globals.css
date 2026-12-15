@@ -104,6 +104,18 @@
   --animate-wave: wave-drift 20s linear infinite;
   --animate-wave-slow: wave-drift 32s linear infinite;
 
+  /* Pódio: a carta chega virada e desvira (fill both: termina sempre de frente, mesmo sem JS). */
+  --animate-card-flip: card-flip 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes card-flip {
+    from {
+      transform: translateY(12px) rotateY(180deg);
+    }
+    to {
+      transform: translateY(0) rotateY(0deg);
+    }
+  }
+
   @keyframes wave-drift {
     from {
       transform: translateX(0);
@@ -165,6 +177,7 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
