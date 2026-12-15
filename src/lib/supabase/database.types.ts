@@ -357,7 +357,11 @@ export type Database = {
         Returns: undefined
       }
       eliminate_entry: {
-        Args: { p_eliminated_by: string | null; p_entry_id: string; p_position: number }
+        Args: {
+          p_eliminated_by: string
+          p_entry_id: string
+          p_position: number
+        }
         Returns: undefined
       }
       finalize_event: {

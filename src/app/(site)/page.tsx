@@ -83,7 +83,7 @@ async function SeasonRanking({ searchParams }: Pick<PageProps<"/">, "searchParam
                 </span>
               )}
               <span className="font-medium">{openEvent.status === "running" ? "Etapa ao vivo agora" : "Próxima etapa"}</span>
-              <span className="text-sm text-muted-foreground capitalize">
+              <span className="text-sm text-muted-foreground">
                 {formatEventDate(openEvent.date)}
                 {openEvent.location ? ` · ${openEvent.location}` : ""}
               </span>

@@ -241,7 +241,11 @@ Cada etapa escolhe um **modo de encerramento** (`endMode`) na criação:
 - Etapas jogadas, vitórias, ITM (vezes no dinheiro) e ITM%, posição média.
 - **Lucro:** `prêmios − (buyIn + rebuys × rebuyPrice)` (caixinha de temporada recebida também conta).
 - **Carrasco:** quem mais te eliminou. **Freguês:** quem você mais eliminou.
-- Conquistas (fase 4): primeira vitória, bicampeão seguido, "fênix" (ganhar após rebuy), etc.
+- Conquistas (`lib/poker/achievements.ts`): **Primeira vitória**; **Bicampeão seguido** (ganhar duas etapas
+  seguidas do grupo); **Fênix** (ganhar após rebuy); **Na grana** (3 ITM seguidos nas etapas que jogou);
+  **Tubarão** (eliminar 3+ na mesma etapa); **Mesa cheia** (ganhar com 9+ jogadores); **Fiel da mesa**
+  (10 etapas jogadas); **Rei da temporada** (1º no encerramento de uma temporada).
+- Evolução (`lib/poker/progress.ts`): pontos acumulados e posição no ranking depois de cada etapa da temporada.
 
 ---
 
@@ -325,4 +329,4 @@ event_actions (id, event_id, entry_id, kind['rebuy','elimination'], created_at) 
 - [x] Fase 1
 - [x] Fase 2
 - [x] Fase 3
-- [ ] Fase 4
+- [x] Fase 4

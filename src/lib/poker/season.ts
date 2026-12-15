@@ -7,10 +7,13 @@ export interface FinishedEventEntry {
   points: number;
   prizeCents: number;
   rebuys: number;
+  /** Quem eliminou (player id); `null`/ausente se campeão, acordo ou não informado. */
+  eliminatedBy?: string | null;
 }
 
 export interface FinishedEvent {
   id: string;
+  seasonId?: string;
   /** Data da etapa, "YYYY-MM-DD". */
   date: string;
   /** Desempata a ordem de etapas no mesmo dia (ISO). */

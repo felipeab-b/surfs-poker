@@ -115,7 +115,9 @@ export async function eliminate(eventId: string, entryId: string, eliminatedByPl
   const { error } = await admin.supabase.rpc("eliminate_entry", {
     p_entry_id: entryId,
     p_position: position,
-    p_eliminated_by: eliminatedByPlayerId,
+    // O parâmetro aceita null ("quem eliminou" é opcional), mas o gerador de tipos do Supabase
+    // não marca argumentos de função como nullable.
+    p_eliminated_by: eliminatedByPlayerId as string,
   });
   return (
     dbError(error, "Não foi possível registrar a eliminação.") ??

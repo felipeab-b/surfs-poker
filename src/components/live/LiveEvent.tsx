@@ -75,7 +75,7 @@ export function LiveEvent({ initial, isAdmin }: { initial: LiveEventData; isAdmi
           {EVENT_STATUS_LABEL[data.status]} · {END_MODE_LABEL[data.endMode]}
           {data.seasonName ? ` · ${data.seasonName}` : ""}
         </p>
-        <h1 className="font-display text-4xl tracking-wide capitalize">{formatEventDate(data.date)}</h1>
+        <h1 className="font-display text-4xl tracking-wide">{formatEventDate(data.date)}</h1>
         {data.location && <p className="text-muted-foreground">{data.location}</p>}
       </div>
 

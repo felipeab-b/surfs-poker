@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { PlayerAvatar } from "@/components/players/PlayerAvatar";
 import { displayName, type LivePlayer } from "@/lib/events/live-data";
 import { formatNumber } from "@/lib/format";
@@ -93,10 +95,10 @@ export function RankingTable({
                   <ChangeBadge change={row.change} isNew={eventsCount > 1} />
                 </td>
                 <td className="py-3 pl-2">
-                  <span className="flex min-w-0 items-center gap-2">
+                  <Link href={`/jogadores/${player.id}`} className="flex min-w-0 items-center gap-2 hover:text-sea">
                     <PlayerAvatar name={player.name} url={player.avatarUrl} size={32} />
                     <span className="truncate font-medium">{displayName(player)}</span>
-                  </span>
+                  </Link>
                 </td>
                 <td className="py-3 pr-3 text-right font-numeric text-base">{formatNumber(row.points)}</td>
                 <td className="hidden py-3 pr-3 text-right font-numeric text-muted-foreground sm:table-cell">{row.events}</td>

@@ -83,7 +83,7 @@ export default async function EventsPage() {
                         </span>
                       )}
                       <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="font-medium capitalize">{formatEventDate(e.date)}</span>
+                        <span className="font-medium">{formatEventDate(e.date)}</span>
                         {finished && champions.length > 0 ? (
                           <span className="truncate text-sm">
                             <span className="text-gold">🏆 {champions.map((c) => c.player!.nickname || c.player!.name).join(" & ")}</span>

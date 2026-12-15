@@ -38,8 +38,8 @@ export async function loadFinishedEvents(
   let query = supabase
     .from("events")
     .select(
-      `id, date, created_at, buy_in_cents, rebuy_price_cents,
-       entries(position, points, prize_cents, rebuys, player:players!entries_player_id_fkey(id, name, nickname, avatar_url))`,
+      `id, season_id, date, created_at, buy_in_cents, rebuy_price_cents,
+       entries(position, points, prize_cents, rebuys, eliminated_by, player:players!entries_player_id_fkey(id, name, nickname, avatar_url))`,
     )
     .eq("status", "finished");
   if (seasonId) query = query.eq("season_id", seasonId);
@@ -48,6 +48,7 @@ export async function loadFinishedEvents(
   const players = new Map<string, LivePlayer>();
   const events: FinishedEvent[] = (data ?? []).map((ev) => ({
     id: ev.id,
+    seasonId: ev.season_id,
     date: ev.date,
     createdAt: ev.created_at,
     buyInCents: ev.buy_in_cents,
@@ -56,7 +57,16 @@ export async function loadFinishedEvents(
       if (!en.player || en.position === null) return [];
       const p = en.player;
       players.set(p.id, { id: p.id, name: p.name, nickname: p.nickname, avatarUrl: p.avatar_url });
-      return [{ playerId: p.id, position: en.position, points: Number(en.points), prizeCents: en.prize_cents, rebuys: en.rebuys }];
+      return [
+        {
+          playerId: p.id,
+          position: en.position,
+          points: Number(en.points),
+          prizeCents: en.prize_cents,
+          rebuys: en.rebuys,
+          eliminatedBy: en.eliminated_by,
+        },
+      ];
     }),
   }));
   return { events, players };

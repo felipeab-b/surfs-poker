@@ -46,7 +46,7 @@ export function EventSummary({ data }: { data: LiveEventData }) {
           Encerrada{agreement ? " por acordo" : ""} · {END_MODE_LABEL[data.endMode]}
           {data.seasonName ? ` · ${data.seasonName}` : ""}
         </p>
-        <h1 className="font-display text-4xl tracking-wide capitalize">{formatEventDate(data.date)}</h1>
+        <h1 className="font-display text-4xl tracking-wide">{formatEventDate(data.date)}</h1>
         {data.location && <p className="text-muted-foreground">{data.location}</p>}
       </div>
 
@@ -89,7 +89,9 @@ export function EventSummary({ data }: { data: LiveEventData }) {
                 </span>
                 <PlayerAvatar name={e.player.name} url={e.player.avatarUrl} size={40} />
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate font-medium">{displayName(e.player)}</span>
+                  <Link href={`/jogadores/${e.playerId}`} className="truncate font-medium hover:text-sea">
+                    {displayName(e.player)}
+                  </Link>
                   <span className="truncate text-xs text-muted-foreground">
                     {[
                       e.rebuys ? `${e.rebuys} rebuy${e.rebuys > 1 ? "s" : ""}` : null,

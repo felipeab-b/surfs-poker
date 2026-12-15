@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { PlayerAvatar } from "@/components/players/PlayerAvatar";
 import { formatCents, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -54,7 +56,10 @@ function Card({ place, big }: { place: PodiumPlace; big: boolean }) {
   const tier = TIER[Math.min(place.rank, 3) as 1 | 2 | 3];
 
   return (
-    <div className={cn("[perspective:1000px]", !big && "sm:mx-2")}>
+    <Link
+      href={`/jogadores/${place.playerId}`}
+      className={cn("block rounded-2xl [perspective:1000px] focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none", !big && "sm:mx-2")}
+    >
       <div
         className="relative grid animate-card-flip [transform-style:preserve-3d] sm:aspect-[5/7]"
         style={{ animationDelay: DELAY[place.rank] ?? DELAY[1] }}
@@ -104,7 +109,7 @@ function Card({ place, big }: { place: PodiumPlace; big: boolean }) {
           <img src="/brand/icon.svg" alt="" className="w-1/3 opacity-70" />
         </div>
       </div>
-    </div>
+    </Link>
   );
 }
 
