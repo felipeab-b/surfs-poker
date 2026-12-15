@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { Suspense } from "react";
 
 import { Logo } from "@/components/brand/Logo";
 import { Wave } from "@/components/brand/Wave";
 
-import { SiteNav } from "./SiteNav";
+import { AdminLink } from "./AdminLink";
+import { NavList, SiteNav } from "./SiteNav";
 
 export function SiteHeader() {
   return (
@@ -12,7 +14,14 @@ export function SiteHeader() {
         <Link href="/" aria-label="Surfs Poker: início" className="shrink-0 rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
           <Logo />
         </Link>
-        <SiteNav />
+        <div className="flex items-center gap-1">
+          <Suspense fallback={<NavList pathname={null} />}>
+            <SiteNav />
+          </Suspense>
+          <Suspense>
+            <AdminLink />
+          </Suspense>
+        </div>
       </div>
       <Wave variant="line" className="h-3" />
     </header>

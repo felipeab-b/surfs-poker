@@ -279,6 +279,8 @@ season_payouts(season_id, player_id, position, amount_cents)
 
 - Pontos e prêmios são **calculados pela lógica em `lib/poker`** ao finalizar a etapa e gravados em `entries`.
 - **RLS:** leitura pública (`anon`), escrita só para usuários admin (tabela `admins(user_id)`).
+- **Storage:** bucket público `avatars` (`players/{id}/…`), escrita só admin. O navegador reduz a foto
+  para 512 px (WebP) antes do upload.
 - Auth: magic link do Supabase, só para o admin. O resto do grupo acessa sem login.
 
 ---
@@ -312,7 +314,7 @@ season_payouts(season_id, player_id, position, amount_cents)
 ## ✅ Status
 
 <!-- Atualize ao terminar cada fase -->
-- [ ] Fase 1
+- [x] Fase 1
 - [ ] Fase 2
 - [ ] Fase 3
 - [ ] Fase 4
