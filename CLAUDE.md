@@ -117,7 +117,8 @@ espuma. Deve passar sensação de premium e competição, nunca de site genéric
 - **Ranking (home):** pódio top 3 com cartas de baralho viradas (ouro/prata/bronze), avatar,
   pontos em Oswald grande. Abaixo, a tabela com posição, variação (▲▼ em relação à última etapa), pontos,
   vitórias e ITM. Card fixo com o valor acumulado da **caixinha da temporada**.
-- **Timer (TV):** fundo de feltro, blinds atuais **gigantes** (`clamp(6rem, 18vw, 16rem)`), relógio
+- **Timer (TV):** fundo de feltro, blinds atuais **gigantes** (`clamp(6rem, 18vw, 16rem)`, com teto de `24vh`
+  para caber em celular deitado; telas com menos de 500px de altura usam um layout compacto), relógio
   regressivo, barra de progresso `--sea` em forma de onda, próximos blinds em `--muted`, pote em dourado,
   "jogadores restantes". Banners animados: "ÚLTIMO NÍVEL DE REBUY", "INTERVALO", "COLOR UP: retirem as
   fichas de 1". No último minuto o relógio pulsa em `--red`.
@@ -291,6 +292,8 @@ event_actions (id, event_id, entry_id, kind['rebuy','elimination'], created_at) 
   `eliminate_entry`, `undo_last_action`, `finalize_event`); `server_now()` corrige o relógio dos clientes.
 - Encerrar temporada: RPC `close_season` (grava `season_payouts` e marca a temporada como `finished`).
 - **RLS:** leitura pública (`anon`), escrita só para usuários admin (tabela `admins(user_id)`).
+  Funções de escrita (RPC) não podem ser executadas por `anon` (o Supabase concede EXECUTE a `anon` por
+  padrão: toda função nova precisa de `revoke ... from public, anon`) e checam `is_admin()` antes de tudo.
 - **Storage:** bucket público `avatars` (`players/{id}/…`), escrita só admin. O navegador reduz a foto
   para 512 px (WebP) antes do upload.
 - Auth: magic link do Supabase, só para o admin. O resto do grupo acessa sem login.

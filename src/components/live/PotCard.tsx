@@ -59,11 +59,11 @@ export function PotCard({
             ))}
         </AnimatePresence>
       </div>
-      <p className={cn("text-muted-foreground", size === "tv" ? "text-[clamp(1rem,1.6vw,1.5rem)]" : "text-xs")}>Pote</p>
-      <p className={cn("font-numeric leading-tight text-gold", size === "tv" ? "text-[clamp(2.5rem,5.5vw,5.5rem)]" : "text-4xl")}>
+      <p className={cn("text-muted-foreground", size === "tv" ? "text-[clamp(1rem,1.6vw,1.5rem)] [@media(max-height:500px)]:hidden" : "text-xs")}>Pote</p>
+      <p className={cn("font-numeric leading-tight text-gold", size === "tv" ? "text-[min(clamp(2.5rem,5.5vw,5.5rem),11vh)]" : "text-4xl")}>
         {formatCents(payouts.potCents)}
       </p>
-      <p className={cn("text-muted-foreground", size === "tv" ? "text-[clamp(1rem,1.6vw,1.6rem)]" : "text-sm")}>
+      <p className={cn("text-muted-foreground", size === "tv" ? "text-[clamp(1rem,1.6vw,1.6rem)] [@media(max-height:500px)]:hidden" : "text-sm")}>
         Prêmios <span className="font-numeric text-foam">{payouts.prizesCents.map(formatCents).join(" / ")}</span>
       </p>
       {size === "md" && (

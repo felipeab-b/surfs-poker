@@ -85,7 +85,7 @@ export function NewEventForm({ season, players, today }: Props) {
   }
 
   return (
-    <form action={formAction} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start">
+    <form action={formAction} className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start">
       <input type="hidden" name="seasonId" value={season.id} />
       {[...selected].map((id) => (
         <input key={id} type="hidden" name="playerIds" value={id} />

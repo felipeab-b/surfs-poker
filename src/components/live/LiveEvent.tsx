@@ -95,20 +95,29 @@ export function LiveEvent({ initial, isAdmin }: { initial: LiveEventData; isAdmi
         )}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-start">
         <div className="flex flex-col gap-6">
           <TimerPanel live={live} eventId={data.id} isAdmin={isAdmin} pending={pending} onTimer={(op) => run(() => timerAction(data.id, op))} />
 
           <section className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="font-display text-2xl tracking-wide">
+              <h2 className="shrink-0 font-display text-2xl tracking-wide whitespace-nowrap">
                 Mesa <span className="font-numeric text-lg text-muted-foreground">{live.remaining.length}/{live.players}</span>
               </h2>
               {isAdmin && data.lastAction && (
-                <Button type="button" variant="outline" size="sm" disabled={pending} onClick={() => run(() => undoLast(data.id))}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={pending}
+                  onClick={() => run(() => undoLast(data.id))}
+                  className="min-w-0 shrink"
+                >
                   <Undo2 />
-                  Desfazer {data.lastAction.kind === "rebuy" ? "rebuy" : "eliminação"}
-                  {lastTarget ? ` de ${displayName(lastTarget.player)}` : ""}
+                  <span className="truncate">
+                    Desfazer {data.lastAction.kind === "rebuy" ? "rebuy" : "eliminação"}
+                    {lastTarget ? ` de ${displayName(lastTarget.player)}` : ""}
+                  </span>
                 </Button>
               )}
             </div>

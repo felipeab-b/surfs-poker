@@ -70,21 +70,21 @@ export function TimerScreen({ initial }: { initial: LiveEventData }) {
 
   return (
     <main className="felt fixed inset-0 flex flex-col overflow-hidden text-foam select-none">
-      <header className="flex items-center justify-between gap-4 px-[3vw] pt-[2.5vh]">
-        <Logo iconSize={44} />
-        <span className="font-display text-[clamp(2rem,4.5vw,4.5rem)] leading-none tracking-widest">
+      <header className="flex items-center justify-between gap-3 px-[3vw] pt-[2.5vh]">
+        <Logo iconSize={44} wordmarkClassName="max-sm:hidden" />
+        <span className="font-display text-[min(clamp(2rem,4.5vw,4.5rem),9vh)] leading-none tracking-widest">
           {timer.level.isBreak ? "INTERVALO" : `NÍVEL ${live.levelNumber}`}
         </span>
         <span className="text-right leading-tight">
           <span className="block text-[clamp(0.8rem,1.3vw,1.3rem)] text-foam/70">Jogadores</span>
-          <span className="font-numeric text-[clamp(1.8rem,3.5vw,3.5rem)]">
+          <span className="font-numeric text-[min(clamp(1.8rem,3.5vw,3.5rem),8vh)]">
             {live.remaining.length}
             <span className="text-foam/50">/{live.players}</span>
           </span>
         </span>
       </header>
 
-      <Banners banners={live.banners} size="tv" className="mt-[1.5vh] min-h-[clamp(3rem,6vw,5rem)] px-4" />
+      <Banners banners={live.banners} size="tv" className="mt-[1.5vh] min-h-[min(clamp(3rem,6vw,5rem),11vh)] px-4 [@media(max-height:500px)]:mt-0 [@media(max-height:500px)]:min-h-0" />
 
       {data.status === "finished" ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
@@ -94,7 +94,7 @@ export function TimerScreen({ initial }: { initial: LiveEventData }) {
           <span className="text-[clamp(1.5rem,3.5vw,3.5rem)]">{championPhrase(champions.map((c) => displayName(c.player)))}</span>
         </div>
       ) : (
-        <div className="flex flex-1 flex-col items-center justify-center gap-[1.5vh] px-4">
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-[1.5vh] px-4 [@media(max-height:500px)]:gap-0">
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span
               key={levelKey}
@@ -102,21 +102,21 @@ export function TimerScreen({ initial }: { initial: LiveEventData }) {
               animate={{ x: 0, opacity: 1 }}
               exit={reduce ? { opacity: 0 } : { x: "-60vw", opacity: 0 }}
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className={cn("leading-none", timer.level.isBreak ? "font-display text-blinds tracking-wide text-sea" : "font-numeric text-blinds")}
+              className={cn("leading-none", timer.level.isBreak ? "font-display text-blinds tracking-wide text-sea [@media(max-height:500px)]:text-[20vh]" : "font-numeric text-blinds [@media(max-height:500px)]:text-[20vh]")}
             >
               {timer.level.isBreak ? "INTERVALO" : `${timer.level.smallBlind}/${timer.level.bigBlind}`}
             </motion.span>
           </AnimatePresence>
           <span
             className={cn(
-              "font-numeric text-[clamp(4rem,13vw,12rem)] leading-none",
+              "font-numeric text-[min(clamp(4rem,13vw,12rem),18vh)] leading-none [@media(max-height:500px)]:text-[14vh]",
               lastMinute ? "text-red motion-safe:animate-pulse" : "text-foam",
             )}
           >
             {formatClock(timer.remainingMs)}
           </span>
-          <WaveProgress progress={timer.progress} tone={lastMinute ? "red" : "sea"} className="h-[clamp(1.25rem,2.5vw,2.5rem)] w-[min(80vw,70rem)]" />
-          <span className="text-[clamp(1.3rem,2.8vw,3rem)] text-muted-foreground">
+          <WaveProgress progress={timer.progress} tone={lastMinute ? "red" : "sea"} className="h-[min(clamp(1.25rem,2.5vw,2.5rem),5vh)] w-[min(80vw,70rem)]" />
+          <span className="text-[min(clamp(1.3rem,2.8vw,3rem),6vh)] text-muted-foreground">
             Próximo: <span className="font-numeric">{live.nextPlayLevel.smallBlind}/{live.nextPlayLevel.bigBlind}</span>
             {timer.status === "paused" && <span className="ml-4 font-display tracking-wide text-gold">PAUSADO</span>}
             {timer.status === "not_started" && <span className="ml-4 font-display tracking-wide text-gold">AGUARDANDO INÍCIO</span>}

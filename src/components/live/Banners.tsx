@@ -36,7 +36,7 @@ export function Banners({ banners, size = "md", className }: { banners: LiveBann
             transition={{ duration: 0.45 }}
             className={cn(
               "rounded-full border font-display tracking-wide",
-              size === "tv" ? "px-6 py-2 text-[clamp(1.5rem,3.2vw,3rem)]" : "px-4 py-1.5 text-xl",
+              size === "tv" ? "px-6 py-[min(0.5rem,1vh)] text-[min(clamp(1.5rem,3.2vw,3rem),7vh)]" : "px-4 py-1.5 text-xl",
               TONES[b.tone],
             )}
           >

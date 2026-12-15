@@ -71,7 +71,7 @@ export function EventSummary({ data }: { data: LiveEventData }) {
         )}
       </FeltBackground>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         <Stat label="Pote" value={formatCents(pot)} gold />
         <Stat label="Para a caixinha" value={formatCents(fund)} />
         <Stat label="Rebuys" value={String(totalRebuys)} />
@@ -127,9 +127,9 @@ export function EventSummary({ data }: { data: LiveEventData }) {
 
 function Stat({ label, value, gold }: { label: string; value: string; gold?: boolean }) {
   return (
-    <div className="rounded-2xl border border-border bg-surface p-4">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className={cn("font-numeric text-2xl", gold && "text-gold")}>{value}</p>
+    <div className="min-w-0 rounded-2xl border border-border bg-surface p-3 sm:p-4">
+      <p className="truncate text-xs text-muted-foreground">{label}</p>
+      <p className={cn("font-numeric text-lg sm:text-2xl", gold && "text-gold")}>{value}</p>
     </div>
   );
 }

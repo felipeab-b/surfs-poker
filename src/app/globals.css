@@ -134,7 +134,8 @@
 
 /* Blinds gigantes da tela do timer (TV). */
 @utility text-blinds {
-  font-size: clamp(6rem, 18vw, 16rem);
+  /* Teto por altura: celular deitado (~360px de altura) também cabe. Na TV 1080p dá o mesmo valor. */
+  font-size: min(clamp(6rem, 18vw, 16rem), 24vh);
   line-height: 0.9;
 }
 

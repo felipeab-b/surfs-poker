@@ -82,7 +82,7 @@ function Card({ place, big }: { place: PodiumPlace; big: boolean }) {
             size={big ? 76 : 56}
             className={cn("border-2 max-sm:!size-11", tier.border, big && "max-sm:!size-14")}
           />
-          <p className={cn("w-full truncate px-2 font-display leading-none tracking-wide", big ? "text-2xl sm:text-4xl" : "text-lg sm:text-3xl")}>
+          <p className={cn("line-clamp-2 w-full px-2 font-display leading-none tracking-wide [overflow-wrap:anywhere]", big ? "text-xl sm:text-4xl" : "text-lg sm:text-3xl")}>
             {place.name}
           </p>
           <p className={cn("font-numeric leading-none", tier.text, big ? "text-3xl sm:text-5xl" : "text-xl sm:text-4xl")}>

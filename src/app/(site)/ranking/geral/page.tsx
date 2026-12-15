@@ -34,7 +34,7 @@ async function AllTimeRanking() {
         <h1 className="font-display text-4xl tracking-wide sm:text-5xl">Ranking geral</h1>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         {rows.length === 0 ? (
           <EmptyRanking>
             <p>Nenhuma etapa ainda. Bora marcar a primeira?</p>
